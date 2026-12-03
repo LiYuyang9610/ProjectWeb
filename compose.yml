@@ -43,6 +43,17 @@ services:
       - postgres
       - mongodb
 
+  coturn:
+    image: coturn/coturn:latest
+    container_name: coturn
+    restart: unless-stopped
+    network_mode: host
+    volumes:
+      - ./coturn/turnserver.conf:/etc/coturn/turnserver.conf:ro
+      - /etc/nginx/ssl/cert.pem:/etc/coturn/ssl/cert.pem:ro
+      - /etc/nginx/ssl/key.pem:/etc/coturn/ssl/key.pem:ro
+    command: [ "-c", "/etc/coturn/turnserver.conf" ]
+
 networks:
   app-net:
     name: app-net
