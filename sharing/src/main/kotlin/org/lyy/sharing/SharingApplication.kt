@@ -17,5 +17,5 @@ fun main(args: Array<String>) {
 @RestController
 class HealthController {
     @GetMapping("/api/room/ping")
-    fun ping() = mapOf("status" to "ok", "service" to "sharing")
+    fun ping() = mapOf("status" to "ok", "service" to "sharing", "service_name" to "sharing")
 }
