@@ -7,9 +7,9 @@ spring:
 
   datasource:
     url: jdbc:postgresql://postgres:5432/main_db
-    username: ${DB_USER:app_admin}
+    username: ${DB_USER}
     password: ${DB_PASSWORD}
     driver-class-name: org.postgresql.Driver
 
   mongodb:
-    uri: mongodb://${DB_USER:app_admin}:${DB_PASSWORD}@mongodb:27017/main_db?authSource=admin
+    uri: mongodb://${DB_USER}:${DB_PASSWORD}@mongodb:27017/main_db?authSource=admin
