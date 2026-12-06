@@ -4,8 +4,8 @@ services:
     container_name: app-postgres
     restart: unless-stopped
     environment:
-      POSTGRES_USER: app_admin
-      POSTGRES_PASSWORD: BeMyself840
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
       POSTGRES_DB: main_db
     ports:
       - "127.0.0.1:5432:5432"
@@ -19,8 +19,8 @@ services:
     container_name: app-mongodb
     restart: unless-stopped
     environment:
-      MONGO_INITDB_ROOT_USERNAME: app_admin
-      MONGO_INITDB_ROOT_PASSWORD: BeMyself840
+      MONGO_INITDB_ROOT_USERNAME: ${DB_USER}
+      MONGO_INITDB_ROOT_PASSWORD: ${DB_PASSWORD}
     ports:
       - "127.0.0.1:27017:27017"
     volumes:
@@ -36,7 +36,7 @@ services:
       DB_USER: ${DB_USER}
       DB_PASSWORD: ${DB_PASSWORD}
     ports:
-      - "8182:8080"
+      - "127.0.0.1:8182:8080"
     networks:
       - app-net
     depends_on:
@@ -53,6 +53,23 @@ services:
       - /etc/nginx/ssl/cert.pem:/etc/coturn/ssl/cert.pem:ro
       - /etc/nginx/ssl/key.pem:/etc/coturn/ssl/key.pem:ro
     command: [ "-c", "/etc/coturn/turnserver.conf" ]
+
+  sharing:
+    build: ./sharing
+    container_name: sharing-service
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8183:8080"
+    environment:
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      TURN_SECRET: ${TURN_SECRET}
+    networks:
+      - app-net
+    depends_on:
+        - postgres
+        - mongodb
+    mem_limit: 512m
 
 networks:
   app-net:
