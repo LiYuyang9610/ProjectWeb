@@ -71,7 +71,7 @@ services:
         - mongodb
     mem_limit: 512m
 
-  user-service:
+  user:
     build: ./user
     container_name: user-service
     restart: unless-stopped
