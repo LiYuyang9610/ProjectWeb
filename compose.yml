@@ -30,7 +30,7 @@ services:
 
   hello:
     build: ./hello
-    container_name: app-hello
+    container_name: hello-service
     restart: unless-stopped
     environment:
       DB_USER: ${DB_USER}
@@ -70,6 +70,23 @@ services:
         - postgres
         - mongodb
     mem_limit: 512m
+
+  user-service:
+    build: ./user
+    container_name: user-service
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8184:8080"
+    environment:
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      AUTH_JWT_SECRET: ${AUTH_JWT_SECRET}
+    networks:
+      - app-net
+    depends_on:
+      - postgres
+    mem_limit: 512m
+
 
 networks:
   app-net:

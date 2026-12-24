@@ -3,7 +3,7 @@ server:
 
 spring:
   application:
-    name: sharing
+    name: sharing-service
 
   datasource:
     url: jdbc:postgresql://postgres:5432/sharing_db
