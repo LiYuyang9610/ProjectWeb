@@ -22,3 +22,6 @@ turn:
   secret: ${TURN_SECRET}
   realm: igallery.cc.cd
   url: turn:turn.igallery.cc.cd:3478
+
+auth:
+  jwt-secret: ${AUTH_JWT_SECRET}

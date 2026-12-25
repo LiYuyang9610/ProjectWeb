@@ -55,7 +55,9 @@ services:
     command: [ "-c", "/etc/coturn/turnserver.conf" ]
 
   sharing:
-    build: ./sharing
+    build:
+      context: .
+      dockerfile: ./sharing/Dockerfile
     container_name: sharing-service
     restart: unless-stopped
     ports:
@@ -64,6 +66,7 @@ services:
       DB_USER: ${DB_USER}
       DB_PASSWORD: ${DB_PASSWORD}
       TURN_SECRET: ${TURN_SECRET}
+      AUTH_JWT_SECRET: ${AUTH_JWT_SECRET}
     networks:
       - app-net
     depends_on:
@@ -72,7 +75,9 @@ services:
     mem_limit: 512m
 
   user:
-    build: ./user
+    build:
+      context: .
+      dockerfile: ./user/Dockerfile
     container_name: user-service
     restart: unless-stopped
     ports:
