@@ -6,5 +6,6 @@ import org.springframework.boot.context.properties.ConfigurationProperties
 data class TurnProperties(
     val secret: String,
     val realm: String,
-    val url: String
+    val stunUrl: String,
+    val turnUrl: String
 )

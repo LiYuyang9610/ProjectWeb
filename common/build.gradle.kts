@@ -1,6 +1,6 @@
 plugins {
     kotlin("jvm") version "2.4.21"
-    `java-library`
+    kotlin("plugin.spring") version "2.4.21"
 }
 
 group = "org.lyy"

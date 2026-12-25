@@ -1,44 +1,75 @@
-package org.lyy.sharing
+package org.lyy.sharing.ice
 
+import org.lyy.sharing.auth.AuthHelper
 import org.lyy.sharing.config.TurnProperties
-import org.springframework.beans.factory.annotation.Value
+import org.lyy.sharing.invite.InviteCodeService
+import org.springframework.http.HttpHeaders
+import org.springframework.web.bind.annotation.CookieValue
 import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.RequestHeader
 import org.springframework.web.bind.annotation.RequestMapping
-import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
+import java.time.Instant
 import java.util.Base64
-import java.util.UUID
 import javax.crypto.Mac
 import javax.crypto.spec.SecretKeySpec
 
-@RestController
-@RequestMapping("/api/room")
-class IceController(
-    private val turnProperties: TurnProperties
-) {
-    @GetMapping("/ice-servers")
-    fun getIceServers(@RequestParam uuid: UUID): Map<String, Any> {
-        val ttl = 3600L
-        val expiry = (System.currentTimeMillis() / 1000L) + ttl
-        val username = "$expiry:$uuid"
+data class IceServersResponse(
+    val iceServers: List<Map<String, String>>,
+val ttl: Long
+)
 
-        val mac = Mac.getInstance("HmacSHA1")
-        mac.init(SecretKeySpec(turnProperties.secret.toByteArray(Charsets.UTF_8), "HmacSHA1"))
+@RestController
+@RequestMapping("/api/sharing")
+class IceController(
+    private val turnProperties: TurnProperties,
+    private val inviteCodeService: InviteCodeService,
+    private val authHelper: AuthHelper
+) {
+    companion object {
+        private const val TURN_TTL_SECONDS = 3600L
+        private const val HMAC_SHA1_ALGORITHM = "HmacSHA1"
+    }
+
+    @GetMapping("/ice-servers")
+    fun getIceServers(
+        @CookieValue(name = AuthHelper.AUTH_COOKIE_NAME, required = false) authCookie: String?,
+        @RequestHeader(HttpHeaders.AUTHORIZATION, required = false) authorization: String?
+    ): IceServersResponse {
+        val userId = authHelper.requireUserId(authCookie, authorization)
+        val permissions = inviteCodeService.getEffectivePermissions(userId)
+
+        val iceServers = buildList {
+            add(mapOf("urls" to turnProperties.stunUrl))
+
+            if (permissions.supportTurn) {
+                val (username, credential) = generateTurnCredentials(userId)
+                add(
+                    mapOf(
+                        "urls" to turnProperties.turnUrl,
+                        "username" to username,
+                        "credential" to credential
+                    )
+                )
+            }
+        }
+
+        return IceServersResponse(
+            iceServers = iceServers,
+            ttl = TURN_TTL_SECONDS
+        )
+    }
+
+    private fun generateTurnCredentials(userId: String): Pair<String, String> {
+        val expiry = Instant.now().epochSecond + TURN_TTL_SECONDS
+        val username = "$expiry:$userId"
+
+        val mac = Mac.getInstance(HMAC_SHA1_ALGORITHM).apply {
+            init(SecretKeySpec(turnProperties.secret.toByteArray(Charsets.UTF_8), HMAC_SHA1_ALGORITHM))
+        }
         val credential = Base64.getEncoder()
             .encodeToString(mac.doFinal(username.toByteArray(Charsets.UTF_8)))
 
-        val stunUrl = turnProperties.url.replaceFirst("turn:", "stun:")
-
-        return mapOf(
-            "iceServers" to listOf(
-                mapOf("urls" to stunUrl),
-                mapOf(
-                    "urls" to turnProperties.url,
-                    "username" to username,
-                    "credential" to credential
-                )
-            ),
-            "ttl" to ttl
-        )
+        return username to credential
     }
 }

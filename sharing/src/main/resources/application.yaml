@@ -15,13 +15,17 @@ spring:
       ddl-auto: update
     open-in-view: false
 
+  data:
+    mongodb:
+      auto-index-creation: true
   mongodb:
     uri: mongodb://${DB_USER}:${DB_PASSWORD}@mongodb:27017/sharing_db?authSource=admin
 
 turn:
   secret: ${TURN_SECRET}
   realm: igallery.cc.cd
-  url: turn:turn.igallery.cc.cd:3478
+  stun-url: stun:turn.igallery.cc.cd:3478
+  turn-url: turn:turn.igallery.cc.cd:3478
 
 auth:
   jwt-secret: ${AUTH_JWT_SECRET}
