@@ -1,20 +1,22 @@
 FROM eclipse-temurin:25-jdk-alpine AS builder
 WORKDIR /workspace
 
+ENV GRADLE_OPTS="-Xmx512m -Dorg.gradle.daemon=false -Dorg.gradle.workers.max=1"
+
 COPY common/build.gradle.kts common/settings.gradle.kts ./common/
 COPY user/gradlew ./user/
 COPY user/gradle ./user/gradle
 COPY user/build.gradle.kts user/settings.gradle.kts ./user/
 
 WORKDIR /workspace/user
-RUN chmod +x gradlew && ./gradlew dependencies --no-daemon || true
+RUN chmod +x gradlew && ./gradlew dependencies --no-daemon --max-workers=1 || true
 
 WORKDIR /workspace
 COPY common/src ./common/src
 COPY user/src ./user/src
 
 WORKDIR /workspace/user
-RUN ./gradlew bootJar -x test --no-daemon
+RUN ./gradlew bootJar -x test --no-daemon --max-workers=1 -Dkotlin.daemon.jvm.options=-Xmx512m
 
 FROM eclipse-temurin:25-jre-alpine
 WORKDIR /app
