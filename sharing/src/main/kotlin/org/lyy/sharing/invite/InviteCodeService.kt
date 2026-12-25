@@ -64,7 +64,6 @@ class InviteCodeService(
             return redeemed
         }
 
-        // 未命中更新条件时，区分“不存在”、“已过期”与“已被兑换”
         val existing = inviteCodeRepository.findByCode(normalizedCode)
             ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Invite code not found")
 

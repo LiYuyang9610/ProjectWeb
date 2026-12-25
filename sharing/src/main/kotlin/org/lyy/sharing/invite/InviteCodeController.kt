@@ -57,7 +57,7 @@ class InviteCodeController(
         @RequestBody request: RedeemInviteCodeRequest
     ): RedeemInviteCodeResponse {
         val userId = authHelper.requireUserId(authCookie, authorization)
-        val redeemed = inviteCodeService.redeemInviteCode(userId, request.code)
+        val redeemed = inviteCodeService.redeemInviteCode(request.code, userId, )
         val permissions = inviteCodeService.getEffectivePermissions(userId)
 
         return RedeemInviteCodeResponse(
